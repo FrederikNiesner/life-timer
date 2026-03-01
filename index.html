@@ -1,0 +1,498 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Life Timer</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            color: #fff;
+            padding: 20px;
+        }
+
+        .container {
+            text-align: center;
+            max-width: 800px;
+            width: 100%;
+        }
+
+        h1 {
+            font-size: 1.8rem;
+            font-weight: 300;
+            margin-bottom: 40px;
+            opacity: 0.9;
+            letter-spacing: 2px;
+        }
+
+        .filters {
+            display: flex;
+            gap: 16px;
+            justify-content: center;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+
+        .filters-row {
+            display: flex;
+            gap: 16px;
+            justify-content: center;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+        }
+
+        .filter-group {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        label {
+            font-size: 0.7rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            opacity: 0.6;
+        }
+
+        input, select {
+            padding: 10px 16px;
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 8px;
+            background: rgba(255,255,255,0.05);
+            color: #fff;
+            font-size: 0.9rem;
+            min-width: 130px;
+            outline: none;
+            transition: border-color 0.3s;
+        }
+
+        input:focus, select:focus {
+            border-color: rgba(255,255,255,0.3);
+        }
+
+        select option {
+            background: #1a1a2e;
+        }
+
+        .timer-display {
+            margin: 30px 0;
+        }
+
+        .progress-ring {
+            position: relative;
+            width: 280px;
+            height: 280px;
+            margin: 0 auto;
+        }
+
+        .progress-ring svg {
+            transform: rotate(-90deg);
+        }
+
+        .progress-ring circle {
+            fill: none;
+            stroke-width: 8;
+        }
+
+        .progress-ring .bg {
+            stroke: rgba(255,255,255,0.1);
+        }
+
+        .progress-ring .progress {
+            stroke: url(#gradient);
+            stroke-linecap: round;
+            transition: stroke-dashoffset 0.5s ease;
+        }
+
+        .timer-content {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            text-align: center;
+        }
+
+        .years-lived {
+            font-size: 4rem;
+            font-weight: 200;
+            line-height: 1;
+        }
+
+        .years-label {
+            font-size: 0.9rem;
+            opacity: 0.5;
+            margin-top: 8px;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+
+        .stats {
+            display: flex;
+            justify-content: center;
+            gap: 60px;
+            margin-top: 40px;
+        }
+
+        .stat {
+            text-align: center;
+        }
+
+        .stat-value {
+            font-size: 2rem;
+            font-weight: 300;
+        }
+
+        .stat-label {
+            font-size: 0.75rem;
+            opacity: 0.5;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-top: 4px;
+        }
+
+        .life-expectancy-note {
+            margin-top: 40px;
+            margin-left: auto;
+            margin-right: auto;
+            font-size: 0.75rem;
+            opacity: 0.4;
+            max-width: 500px;
+            line-height: 1.6;
+            text-align: center;
+        }
+
+        .adjustment-note {
+            margin-top: 15px;
+            font-size: 0.7rem;
+            opacity: 0.3;
+        }
+
+        .adjustment-positive {
+            color: #4ade80;
+        }
+
+        .adjustment-negative {
+            color: #f87171;
+        }
+
+        .remaining-highlight {
+            color: #4ade80;
+        }
+
+        .lived-highlight {
+            color: #60a5fa;
+        }
+
+        @media (max-width: 600px) {
+            .filters, .filters-row {
+                flex-direction: column;
+                align-items: center;
+            }
+            
+            .stats {
+                gap: 40px;
+            }
+            
+            .years-lived {
+                font-size: 3rem;
+            }
+
+            input, select {
+                min-width: 200px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>LIFE TIMER</h1>
+        
+        <!-- First row of filters -->
+        <div class="filters">
+            <div class="filter-group">
+                <label for="birthYear">Birth Year</label>
+                <input type="number" id="birthYear" min="1900" max="2024" value="1990">
+            </div>
+            <div class="filter-group">
+                <label for="gender">Gender</label>
+                <select id="gender">
+                    <option value="male">Male</option>
+                    <option value="female">Female</option>
+                </select>
+            </div>
+            <div class="filter-group">
+                <label for="country">Country</label>
+                <select id="country">
+                    <option value="global">Global Average</option>
+                    <option value="japan">Japan</option>
+                    <option value="switzerland">Switzerland</option>
+                    <option value="australia">Australia</option>
+                    <option value="spain">Spain</option>
+                    <option value="italy">Italy</option>
+                    <option value="france">France</option>
+                    <option value="sweden">Sweden</option>
+                    <option value="canada">Canada</option>
+                    <option value="uk">United Kingdom</option>
+                    <option value="germany">Germany</option>
+                    <option value="usa">United States</option>
+                    <option value="china">China</option>
+                    <option value="brazil">Brazil</option>
+                    <option value="india">India</option>
+                    <option value="russia">Russia</option>
+                    <option value="nigeria">Nigeria</option>
+                </select>
+            </div>
+            <div class="filter-group">
+                <label for="smoking">Smoking</label>
+                <select id="smoking">
+                    <option value="never">Never Smoked</option>
+                    <option value="former">Former Smoker</option>
+                    <option value="light">Light (< 10/day)</option>
+                    <option value="heavy">Heavy (10+/day)</option>
+                </select>
+            </div>
+        </div>
+
+        <!-- Second row of filters -->
+        <div class="filters-row">
+            <div class="filter-group">
+                <label for="exercise">Exercise</label>
+                <select id="exercise">
+                    <option value="sedentary">Sedentary</option>
+                    <option value="light">Light (1-2x/week)</option>
+                    <option value="moderate">Moderate (3-4x/week)</option>
+                    <option value="active">Very Active (5+/week)</option>
+                </select>
+            </div>
+            <div class="filter-group">
+                <label for="bmi">BMI Category</label>
+                <select id="bmi">
+                    <option value="normal">Normal (18.5-24.9)</option>
+                    <option value="underweight">Underweight (< 18.5)</option>
+                    <option value="overweight">Overweight (25-29.9)</option>
+                    <option value="obese">Obese (30+)</option>
+                </select>
+            </div>
+            <div class="filter-group">
+                <label for="alcohol">Alcohol</label>
+                <select id="alcohol">
+                    <option value="none">None</option>
+                    <option value="moderate">Moderate (1-2/day)</option>
+                    <option value="heavy">Heavy (3+/day)</option>
+                </select>
+            </div>
+            <div class="filter-group">
+                <label for="education">Education</label>
+                <select id="education">
+                    <option value="high_school">High School</option>
+                    <option value="some_college">Some College</option>
+                    <option value="bachelors">Bachelor's Degree</option>
+                    <option value="graduate">Graduate Degree</option>
+                </select>
+            </div>
+        </div>
+
+        <div class="timer-display">
+            <div class="progress-ring">
+                <svg width="280" height="280">
+                    <defs>
+                        <linearGradient id="gradient" x1="0%" y1="0%" x2="100%" y2="0%">
+                            <stop offset="0%" stop-color="#4ade80" />
+                            <stop offset="100%" stop-color="#22d3ee" />
+                        </linearGradient>
+                    </defs>
+                    <circle class="bg" cx="140" cy="140" r="130"></circle>
+                    <circle class="progress" cx="140" cy="140" r="130" 
+                            stroke-dasharray="816.81" stroke-dashoffset="816.81"></circle>
+                </svg>
+                <div class="timer-content">
+                    <div class="years-lived" id="yearsLived">34</div>
+                    <div class="years-label">years lived</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="stats">
+            <div class="stat">
+                <div class="stat-value lived-highlight" id="percentLived">42%</div>
+                <div class="stat-label">Life Lived</div>
+            </div>
+            <div class="stat">
+                <div class="stat-value remaining-highlight" id="yearsRemaining">47</div>
+                <div class="stat-label">Years Remaining</div>
+            </div>
+        </div>
+
+        <p class="life-expectancy-note">
+            Adjusted life expectancy: <strong><span id="lifeExpectancy">81</span> years</strong>
+            <br>
+            <span id="adjustmentText" class="adjustment-note"></span>
+        </p>
+
+        <p class="life-expectancy-note" style="margin-top: 30px;">
+            Data sources: WHO Global Health Observatory (2023), CDC NCHS, The Lancet, JAMA Network
+        </p>
+    </div>
+
+    <script>
+        // Life expectancy data from WHO Global Health Observatory 2023
+        const lifeExpectancyData = {
+            global: { male: 70.8, female: 75.9 },
+            japan: { male: 81.5, female: 86.9 },
+            switzerland: { male: 81.8, female: 85.6 },
+            australia: { male: 81.3, female: 85.3 },
+            spain: { male: 80.3, female: 85.7 },
+            italy: { male: 80.5, female: 84.8 },
+            france: { male: 79.5, female: 85.5 },
+            sweden: { male: 81.4, female: 84.7 },
+            canada: { male: 80.0, female: 84.1 },
+            uk: { male: 79.0, female: 82.9 },
+            germany: { male: 78.7, female: 83.4 },
+            usa: { male: 74.8, female: 80.2 },
+            china: { male: 75.4, female: 80.9 },
+            brazil: { male: 72.0, female: 79.4 },
+            india: { male: 69.5, female: 72.2 },
+            russia: { male: 66.5, female: 76.8 },
+            nigeria: { male: 52.7, female: 54.4 }
+        };
+
+        const countryNames = {
+            global: 'Global Average',
+            japan: 'Japan',
+            switzerland: 'Switzerland',
+            australia: 'Australia',
+            spain: 'Spain',
+            italy: 'Italy',
+            france: 'France',
+            sweden: 'Sweden',
+            canada: 'Canada',
+            uk: 'United Kingdom',
+            germany: 'Germany',
+            usa: 'United States',
+            china: 'China',
+            brazil: 'Brazil',
+            india: 'India',
+            russia: 'Russia',
+            nigeria: 'Nigeria'
+        };
+
+        // Lifestyle adjustments based on research (in years)
+        // Sources: CDC, The Lancet, JAMA, British Medical Journal
+        const smokingAdjustment = {
+            never: 0,
+            former: -2,      // Former smokers: ~2-3 years less than never smokers
+            light: -5,       // Light smoking: ~5 years reduction
+            heavy: -10       // Heavy smoking: ~10 years reduction (CDC)
+        };
+
+        const exerciseAdjustment = {
+            sedentary: -3,   // Sedentary lifestyle: ~3-4 years less
+            light: 0,        // Light exercise: baseline
+            moderate: +2,    // Moderate exercise: +2-3 years (The Lancet)
+            active: +4       // Very active: +4-5 years
+        };
+
+        const bmiAdjustment = {
+            normal: 0,       // Normal BMI: baseline
+            underweight: -2, // Underweight: ~2 years less
+            overweight: -1,  // Overweight: ~1 year less
+            obese: -4        // Obese: ~3-5 years less (JAMA)
+        };
+
+        const alcoholAdjustment = {
+            none: 0,         // No alcohol: baseline
+            moderate: 0,     // Moderate: neutral to slight benefit
+            heavy: -5        // Heavy drinking: ~4-5 years less (The Lancet)
+        };
+
+        const educationAdjustment = {
+            high_school: 0,      // High school: baseline
+            some_college: +1,    // Some college: +1 year
+            bachelors: +2,       // Bachelor's: +2 years
+            graduate: +3         // Graduate degree: +3 years (CDC NCHS)
+        };
+
+        const circumference = 2 * Math.PI * 130;
+
+        function updateTimer() {
+            const birthYear = parseInt(document.getElementById('birthYear').value);
+            const gender = document.getElementById('gender').value;
+            const country = document.getElementById('country').value;
+            const smoking = document.getElementById('smoking').value;
+            const exercise = document.getElementById('exercise').value;
+            const bmi = document.getElementById('bmi').value;
+            const alcohol = document.getElementById('alcohol').value;
+            const education = document.getElementById('education').value;
+
+            const currentYear = new Date().getFullYear();
+            const currentMonth = new Date().getMonth();
+            const yearsLived = currentYear - birthYear + (currentMonth / 12);
+            
+            // Base life expectancy
+            const baseLifeExpectancy = lifeExpectancyData[country][gender];
+            
+            // Calculate total adjustment
+            const totalAdjustment = 
+                smokingAdjustment[smoking] +
+                exerciseAdjustment[exercise] +
+                bmiAdjustment[bmi] +
+                alcoholAdjustment[alcohol] +
+                educationAdjustment[education];
+
+            const adjustedLifeExpectancy = baseLifeExpectancy + totalAdjustment;
+            const yearsRemaining = Math.max(0, adjustedLifeExpectancy - yearsLived);
+            const percentLived = Math.min(100, (yearsLived / adjustedLifeExpectancy) * 100);
+
+            // Update display
+            document.getElementById('yearsLived').textContent = Math.floor(yearsLived);
+            document.getElementById('yearsRemaining').textContent = Math.max(0, Math.round(yearsRemaining));
+            document.getElementById('percentLived').textContent = Math.round(percentLived) + '%';
+            document.getElementById('lifeExpectancy').textContent = adjustedLifeExpectancy.toFixed(1);
+            
+            // Update adjustment text
+            const adjustmentEl = document.getElementById('adjustmentText');
+            if (totalAdjustment > 0) {
+                adjustmentEl.innerHTML = `<span class="adjustment-positive">+${totalAdjustment} years</span> from lifestyle factors`;
+            } else if (totalAdjustment < 0) {
+                adjustmentEl.innerHTML = `<span class="adjustment-negative">${totalAdjustment} years</span> from lifestyle factors`;
+            } else {
+                adjustmentEl.textContent = 'No adjustment from lifestyle factors';
+            }
+
+            // Update progress ring
+            const progress = document.querySelector('.progress');
+            const offset = circumference - (percentLived / 100) * circumference;
+            progress.style.strokeDashoffset = offset;
+
+            // Change color based on remaining years
+            if (yearsRemaining <= 0) {
+                document.getElementById('yearsRemaining').style.color = '#f87171';
+            } else {
+                document.getElementById('yearsRemaining').style.color = '#4ade80';
+            }
+        }
+
+        // Event listeners for all filters
+        const filterIds = ['birthYear', 'gender', 'country', 'smoking', 'exercise', 'bmi', 'alcohol', 'education'];
+        filterIds.forEach(id => {
+            const element = document.getElementById(id);
+            element.addEventListener(element.type === 'number' ? 'input' : 'change', updateTimer);
+        });
+
+        // Initial update
+        updateTimer();
+    </script>
+</body>
+</html>
